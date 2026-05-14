@@ -65,10 +65,22 @@ function M.execute(files, left_dir, right_dir)
 
   -- Step 2: apply selections.
   for _, f in ipairs(files) do
-    if not sel.file_has_selection(f.path) then goto skip_file end
-
     local rpath = right_dir .. "/" .. f.path
     local lpath = left_dir  .. "/" .. f.path
+
+    if not sel.file_has_selection(f.path) then
+      -- No selections: revert the right-dir file to the left-dir state.
+      if f.status == "A" then
+        -- File is new in right-dir; delete it to revert.
+        vim.fn.delete(rpath)
+      else
+        -- "M" or "D": restore the left-dir content into right-dir.
+        if vim.fn.filereadable(lpath) == 1 then
+          write_text(rpath, read_text(lpath))
+        end
+      end
+      goto skip_file
+    end
 
     local left_content = ""
     if vim.fn.filereadable(lpath) == 1 then

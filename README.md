@@ -9,7 +9,7 @@ Inspired by [vim-fugitive](https://github.com/tpope/vim-fugitive)'s `:Git` view.
 
 An interactive diff editor for [Jujutsu](https://github.com/jj-vcs/jj) that maps an additive, selection-based UX onto jj's subtractive diffedit model.
 
-Instead of deleting unwanted changes from the right-side directory, you select the changes you want to keep. Unselected hunks in files with at least one selection are reverted to the base; files with no selections pass through unchanged.
+Instead of deleting unwanted changes from the right-side directory, you select the changes you want to keep. Unselected hunks in files with at least one selection are reverted to the base; files with no selections are fully reverted to the left-dir state.
 
 Expanded hunks also have treesitter highlights! This is matched best-effort by file extension (probably? again, see AI Disclosure).
 
@@ -74,7 +74,7 @@ And so on. The buffer shows two sections:
 
 ### Selection
 
-- **Files with zero selections**: right-dir file passes through unchanged.
+- **Files with zero selections**: right-dir file is reverted to the left-dir state.
 - **Files with at least one selection**: only selected lines are kept; unselected hunks revert to the base.
 - **Fully selected files**: move from Changes to Selected section.
 
@@ -148,4 +148,4 @@ When a file in the right directory is edited (and auto-refreshed), selections ar
 - **Binary files**: shown as non-expandable, selectable as a unit only.
 - **New files** (`A`): all lines are additions; `s` on the file selects all.
 - **Deleted files** (`D`): all lines are deletions; selecting all deletions leaves the file absent in right-dir.
-- **Empty selections**: silent pass-through; no warning.
+- **Empty selections**: right-dir file reverted to left-dir state.

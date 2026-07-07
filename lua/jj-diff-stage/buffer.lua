@@ -33,6 +33,7 @@ local function setup_hl()
   end
   diff_hl("JJStageAdd", "DiffAdd", 0x1e3a1e, 0xc8f0c8)
   diff_hl("JJStageDel", "DiffDelete", 0x3a1e1e, 0xf0c8c8)
+  vim.api.nvim_set_hl(0, "JJStageNoEol", { link = "Comment", default = true })
 end
 
 -- ── helpers ───────────────────────────────────────────────────────────────
@@ -78,6 +79,9 @@ local function render_hunk_lines(out, lmap, file_idx, hunk_idx, hunk, section)
       hunk_idx = hunk_idx,
       line_idx = li,
     }, text)
+    if line.no_newline then
+      emit(out, lmap, { kind = "no_eol" }, "\\ No newline at end of file")
+    end
   end
 end
 
@@ -185,6 +189,9 @@ local function render_selected(out, lmap, files, sel_diffs)
           line_kind = line.kind,
           sel_hunk_idx = shi,
         }, line.kind .. line.text)
+        if line.no_newline then
+          emit(out, lmap, { kind = "no_eol" }, "\\ No newline at end of file")
+        end
       end
     end
 
@@ -272,6 +279,7 @@ function M.render(files, cfg, sel_diffs, help_key)
     sel_file        = "JJStageFile",
     hunk_header     = "JJStageHunkHead",
     sel_hunk_header = "JJStageHunkHead",
+    no_eol          = "JJStageNoEol",
   }
   local line_kind_hl = {
     ["+"] = "JJStageAdd",

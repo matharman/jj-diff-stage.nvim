@@ -13,9 +13,24 @@ local function is_binary(path)
   return chunk:find("\0") ~= nil
 end
 
+local function has_trailing_newline(path)
+  local f = io.open(path, "rb")
+  if not f then return false end
+  local size = f:seek("end")
+  if size == 0 then f:close(); return false end
+  f:seek("set", size - 1)
+  local last = f:read(1)
+  f:close()
+  return last == "\n"
+end
+
 local function read_text(path)
   local lines = vim.fn.readfile(path)
-  return table.concat(lines, "\n")
+  local content = table.concat(lines, "\n")
+  if has_trailing_newline(path) then
+    content = content .. "\n"
+  end
+  return content
 end
 
 -- Returns an array of relative file paths under dir.
@@ -58,6 +73,8 @@ local function parse_hunks(diff_str)
       local text = raw_line:sub(2)
       if vim.tbl_contains({ " ", "-", "+" }, prefix) then
         table.insert(cur.lines, { kind = prefix, text = text })
+      elseif prefix == "\\" and #cur.lines > 0 then
+        cur.lines[#cur.lines].no_newline = true
       end
     end
   end
